@@ -6,18 +6,15 @@ interface CohortMember {
 }
 
 const me: CohortMember = {
-  name: "Fardosa",
+  name: "Fardowsa Ali Hassan",
   location: "Hagadera, Dadaab, Kenya",
-  goals: [
-    "build and deploy a full-stack web app",
-    "get comfortable with TypeScript",
-    "get a job as a software engineer",
-  ],
+  goals: ["Build a real web app", "Get my first developer job"],
   githubUrl: "https://github.com/Fardowsa2003",
 };
 
 function introduce(member: CohortMember): string {
-  return `Hi, I'm ${member.name} from ${member.location}, and I'm here to ${member.goals[0]}.`;
+  const goalList = member.goals.join(" and ");
+  return `I'm ${member.name} from ${member.location}. I want to ${goalList}.`;
 }
 
 console.log(introduce(me));
