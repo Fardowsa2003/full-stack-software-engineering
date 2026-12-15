@@ -1,0 +1,10 @@
+POST http://localhost:3000/api/communities
+Content-Type: application/json
+
+{ "name": "Umoja Residents", "description": "Umoja estate, Nairobi", "type": "estate" }
+
+###
+GET http://localhost:3000/api/communities?search=umoja
+
+###
+GET http://localhost:3000/api/communities/does-not-exist
