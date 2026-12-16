@@ -9,6 +9,6 @@ export class CreateCommunityDto {
   @IsString()
   description!: string;
 
-  @IsIn(['public', 'private'])
+  @IsIn(['estate', 'school', 'cooperative', 'other'])
   type!: CommunityType;
 }

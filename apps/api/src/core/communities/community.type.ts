@@ -1,4 +1,4 @@
-export type CommunityType = 'public' | 'private';
+export type CommunityType = 'estate' | 'school' | 'cooperative' | 'other';
 
 export interface Community {
   id: string;

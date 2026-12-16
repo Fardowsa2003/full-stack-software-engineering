@@ -1,41 +1,47 @@
-# Design Document
+# Community Core - Design
 
-## 1. User Stories
-1. As a visitor, I can sign up and log in so that I can join the platform.
-2. As a user, I can browse and search communities by name so that I can find ones I care about.
-3. As a user, I can create a community so that I can gather people around a topic.
-4. As a user, I can join or leave a community so that I control what I see.
-5. As a member, I can post inside a community so that I can share with others.
-6. As a member, I can comment on posts so that I can join the discussion.
-7. As a moderator, I can remove posts and members so that the space stays healthy.
-8. As an admin, I can suspend users or communities so that the platform stays safe.
+## User Stories
+- As a resident, I want to join my estate's community, so that I can see what my neighbours are sharing.
+- As a resident, I want to search for communities by name, so that I can quickly find mine.
+- As a resident, I want to create a community for my estate, school or cooperative, so that people can gather in one place.
+- As a resident, I want to post a notice or a request for help, so that my neighbours can see it.
+- As a resident, I want to comment on a post, so that I can reply or offer help.
+- As a resident, I want to add my bio, location and skills to my profile, so that neighbours know how I can help.
+- As a community moderator, I want to remove inappropriate posts, so that the community stays safe.
+- As an admin, I want to suspend a user or a community, so that the platform stays trustworthy.
 
-## 2. Roles
-**Platform level:** `user` (default), `admin` (manage any user or community).
-**Community level:** `member` (post, comment), `moderator` (remove content, ban members), `owner` (everything, plus delete the community and assign moderators).
+## Roles
+| Level | Role | Can do |
+|---|---|---|
+| Platform | user | Sign up, log in, edit own profile, create communities, join communities |
+| Platform | admin | Everything a user can do, plus suspend any user or community |
+| Community | member | View the community, post, comment, leave the community |
+| Community | moderator | Everything a member can do, plus remove posts and comments |
+| Community | owner | Everything a moderator can do, plus edit or delete the community and assign moderators |
 
-## 3. Entities
-| Entity | Fields |
-|---|---|
-| User | id, username, email, passwordHash, role, createdAt |
-| Community | id, name, description, type (public/private), createdAt |
-| Membership | id, userId, communityId, role (member/moderator/owner), joinedAt |
-| Post | id, communityId, authorId, title, body, createdAt |
-| Comment | id, postId, authorId, body, createdAt |
+## Entities
 
-## 4. API
-| Method | Path | Description | Auth | Success / Errors |
-|---|---|---|---|---|
-| POST | /api/auth/register | Sign up | Public | 201 / 400 |
-| POST | /api/auth/login | Log in | Public | 200 / 401 |
-| GET | /api/communities | List communities, optional `?search=` | Public | 200 |
-| GET | /api/communities/:id | Get one community | Public | 200 / 404 |
-| POST | /api/communities | Create a community | User | 201 / 400 |
-| POST | /api/communities/:id/join | Join a community | User | 201 / 404 |
-| DELETE | /api/communities/:id/join | Leave a community | Member | 204 / 404 |
-| GET | /api/communities/:id/posts | List posts | Public | 200 / 404 |
-| POST | /api/communities/:id/posts | Create a post | Member | 201 / 403 |
-| DELETE | /api/posts/:id | Remove a post | Moderator | 204 / 403 / 404 |
-| GET | /api/posts/:id/comments | List comments | Public | 200 / 404 |
-| POST | /api/posts/:id/comments | Add a comment | Member | 201 / 403 |
-| PATCH | /api/communities/:id/suspend | Suspend a community | Admin | 200 / 403 |
+### User
+- id, email, passwordHash, displayName, role (user | admin), profile { bio, location, skills[] }, createdAt
+
+### Community
+- id, name, description, type (estate | school | cooperative | other), createdAt
+
+### Membership
+- id, userId, communityId, role (member | moderator | owner), joinedAt
+
+### Post
+- id, communityId, authorId, title, body, createdAt
+
+### Comment
+- id, postId, authorId, body, createdAt
+
+## API
+| Method | URL | Purpose | Who can call it |
+|---|---|---|---|
+| POST | /api/auth/register | Create an account | Anyone |
+| POST | /api/auth/login | Log in and get a token | Anyone |
+| GET | /api/users/me | Get my profile | Logged-in user |
+| PATCH | /api/users/me | Update my profile | Logged-in user |
+| GET | /api/communities | List communities, optional ?search= matching names | Anyone |
+| GET | /api/communities/:id | Get one community
