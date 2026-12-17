@@ -1,5 +1,4 @@
-import { IsIn, IsString, MinLength } from 'class-validator';
-import type { CommunityType } from './community.type.js';
+import { IsIn, IsMongoId, IsString, MinLength } from 'class-validator';
 
 export class CreateCommunityDto {
   @IsString()
@@ -10,5 +9,8 @@ export class CreateCommunityDto {
   description!: string;
 
   @IsIn(['estate', 'school', 'cooperative', 'other'])
-  type!: CommunityType;
+  type!: 'estate' | 'school' | 'cooperative' | 'other';
+
+  @IsMongoId()
+  userId!: string;
 }

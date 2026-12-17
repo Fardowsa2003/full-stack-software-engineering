@@ -1,33 +1,63 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { randomUUID } from 'crypto';
-import type { Community } from './community.type.js';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Community, CommunityDocument } from './community.schema.js';
 import { CreateCommunityDto } from './create-community.dto.js';
+import { slugify } from './slugify.js';
+import { UsersService } from '../users/users.service.js';
+import { MembershipsService } from '../memberships/memberships.service.js';
+import { MembershipRole } from '../memberships/membership.schema.js';
 
 @Injectable()
 export class CommunitiesService {
-  private communities: Community[] = [];
+  constructor(
+    @InjectModel(Community.name)
+    private readonly communities: Model<CommunityDocument>,
+    private readonly users: UsersService,
+    private readonly memberships: MembershipsService,
+  ) {}
 
-  async findAll(search?: string): Promise<Community[]> {
-    if (!search) return this.communities;
-    const q = search.toLowerCase();
-    return this.communities.filter((c) => c.name.toLowerCase().includes(q));
+  async create(dto: CreateCommunityDto): Promise<CommunityDocument> {
+    await this.users.assertExists(dto.userId);
+
+    const community = await this.communities.create({
+      name: dto.name,
+      description: dto.description,
+      type: dto.type,
+      slug: slugify(dto.name),
+    });
+
+    try {
+      await this.memberships.add(
+        community.id,
+        dto.userId,
+        MembershipRole.ADMIN,
+      );
+    } catch (err) {
+      await this.communities.deleteOne({ _id: community._id });
+      throw err;
+    }
+    return community;
   }
 
-  async findOne(id: string): Promise<Community> {
-    const community = this.communities.find((c) => c.id === id);
+  async findAll(q?: string): Promise<CommunityDocument[]> {
+    return q
+      ? this.communities
+          .find({ $text: { $search: q } }, { score: { $meta: 'textScore' } })
+          .sort({ score: { $meta: 'textScore' } })
+          .exec()
+      : this.communities.find().exec();
+  }
+
+  async findOne(id: string): Promise<CommunityDocument> {
+    const community = await this.communities.findById(id).exec();
     if (!community) throw new NotFoundException(`Community ${id} not found`);
     return community;
   }
 
-  async create(dto: CreateCommunityDto): Promise<Community> {
-    const community: Community = {
-      id: randomUUID(),
-      name: dto.name,
-      description: dto.description,
-      type: dto.type,
-      createdAt: new Date(),
-    };
-    this.communities.push(community);
-    return community;
+  async addMember(communityId: string, userId: string) {
+    await this.findOne(communityId);
+    await this.users.assertExists(userId);
+    return this.memberships.add(communityId, userId, MembershipRole.MEMBER);
   }
 }

@@ -4,6 +4,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { CommunitiesModule } from './core/communities/communities.module.js';
+import { UsersModule } from './core/users/users.module.js';
+import { MembershipsModule } from './core/memberships/memberships.module.js';
 
 @Module({
   imports: [
@@ -11,9 +13,11 @@ import { CommunitiesModule } from './core/communities/communities.module.js';
     MongooseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        uri: config.getOrThrow<string>('MONGODB_URI'),
+        uri: config.get<string>('MONGODB_URI'),
       }),
     }),
+    UsersModule,
+    MembershipsModule,
     CommunitiesModule,
   ],
   controllers: [AppController],
