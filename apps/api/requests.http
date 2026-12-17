@@ -1,10 +1,32 @@
+### Create a user
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{ "email": "amina@example.com", "profile": { "name": "Amina" } }
+
+### Get a user (replace the id)
+GET http://localhost:3000/api/users/PASTE_USER_ID
+
+### Invalid id -> 400
+GET http://localhost:3000/api/users/abc
+
+### Create a community (creator becomes admin)
 POST http://localhost:3000/api/communities
 Content-Type: application/json
 
-{ "name": "Umoja Residents", "description": "Umoja estate, Nairobi", "type": "estate" }
+{ "name": "Umoja Residents", "description": "Umoja estate", "type": "estate", "userId": "PASTE_USER_ID" }
 
-###
+### Duplicate community -> 409
+POST http://localhost:3000/api/communities
+Content-Type: application/json
+
+{ "name": "Umoja Residents", "description": "Umoja estate", "type": "estate", "userId": "PASTE_USER_ID" }
+
+### Search
 GET http://localhost:3000/api/communities?search=umoja
 
-###
-GET http://localhost:3000/api/communities/does-not-exist
+### Add a member
+POST http://localhost:3000/api/communities/PASTE_COMMUNITY_ID/members
+Content-Type: application/json
+
+{ "userId": "PASTE_SECOND_USER_ID" }
