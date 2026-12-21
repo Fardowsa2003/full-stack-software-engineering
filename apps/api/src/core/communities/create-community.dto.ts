@@ -1,4 +1,4 @@
-import { IsIn, IsMongoId, IsString, MinLength } from 'class-validator';
+import { IsIn, IsString, MinLength, ValidateIf } from 'class-validator';
 
 export class CreateCommunityDto {
   @IsString()
@@ -10,7 +10,19 @@ export class CreateCommunityDto {
 
   @IsIn(['estate', 'school', 'cooperative', 'other'])
   type!: 'estate' | 'school' | 'cooperative' | 'other';
+}
 
-  @IsMongoId()
-  userId!: string;
+export class UpdateCommunityDto {
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  @MinLength(3)
+  name?: string;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  description?: string;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsIn(['estate', 'school', 'cooperative', 'other'])
+  type?: 'estate' | 'school' | 'cooperative' | 'other';
 }
