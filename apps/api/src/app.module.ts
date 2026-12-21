@@ -6,6 +6,7 @@ import { AppService } from './app.service.js';
 import { CommunitiesModule } from './core/communities/communities.module.js';
 import { UsersModule } from './core/users/users.module.js';
 import { MembershipsModule } from './core/memberships/memberships.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { MembershipsModule } from './core/memberships/memberships.module.js';
     UsersModule,
     MembershipsModule,
     CommunitiesModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

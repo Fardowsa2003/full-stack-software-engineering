@@ -22,7 +22,21 @@ export class User {
 
   @Prop({ type: [String], default: [] })
   skills: string[];
+
+  @Prop({ type: String, select: false })
+  passwordHash?: string;
+
+  @Prop({ type: String, default: null, select: false })
+  refreshTokenHash?: string | null;
 }
 
 export type UserDocument = HydratedDocument<User>;
 export const UserSchema = SchemaFactory.createForClass(User);
+
+UserSchema.set('toJSON', {
+  transform: (_doc, ret: Record<string, any>) => {
+    delete ret.passwordHash;
+    delete ret.refreshTokenHash;
+    return ret;
+  },
+});

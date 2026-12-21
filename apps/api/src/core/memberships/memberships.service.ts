@@ -12,4 +12,13 @@ export class MembershipsService {
   add(communityId: string, userId: string, role = MembershipRole.MEMBER) {
     return this.memberships.create({ community: communityId, user: userId, role });
   }
+
+  async hasRole(communityId: string, userId: string, roles: MembershipRole[]) {
+    const found = await this.memberships.exists({
+      community: communityId,
+      user: userId,
+      role: { $in: roles },
+    });
+    return found !== null;
+  }
 }

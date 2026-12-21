@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Community, CommunityDocument } from './community.schema.js';
-import { CreateCommunityDto } from './create-community.dto.js';
+import { CreateCommunityDto, UpdateCommunityDto } from './create-community.dto.js';
 import { slugify } from './slugify.js';
 import { UsersService } from '../users/users.service.js';
 import { MembershipsService } from '../memberships/memberships.service.js';
@@ -17,8 +17,8 @@ export class CommunitiesService {
     private readonly memberships: MembershipsService,
   ) {}
 
-  async create(dto: CreateCommunityDto): Promise<CommunityDocument> {
-    await this.users.assertExists(dto.userId);
+  async create(dto: CreateCommunityDto, userId: string): Promise<CommunityDocument> {
+    await this.users.assertExists(userId);
 
     const community = await this.communities.create({
       name: dto.name,
@@ -28,11 +28,7 @@ export class CommunitiesService {
     });
 
     try {
-      await this.memberships.add(
-        community.id,
-        dto.userId,
-        MembershipRole.ADMIN,
-      );
+      await this.memberships.add(community.id, userId, MembershipRole.ADMIN);
     } catch (err) {
       await this.communities.deleteOne({ _id: community._id });
       throw err;
@@ -59,5 +55,11 @@ export class CommunitiesService {
     await this.findOne(communityId);
     await this.users.assertExists(userId);
     return this.memberships.add(communityId, userId, MembershipRole.MEMBER);
+  }
+
+  async update(id: string, dto: UpdateCommunityDto): Promise<CommunityDocument> {
+    const community = await this.findOne(id);
+    community.set(dto);
+    return community.save();
   }
 }
